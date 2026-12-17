@@ -1,0 +1,189 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{listings}
+\usepackage{booktabs}
+\usetheme{Madrid}
+\usecolortheme{default}
+\definecolor{azulUNA}{HTML}{123D59}
+\definecolor{verdeUNA}{HTML}{087F82}
+\definecolor{fondoCodigo}{HTML}{F1F5F7}
+\setbeamercolor{structure}{fg=verdeUNA}
+\setbeamercolor{palette primary}{bg=azulUNA,fg=white}
+\setbeamercolor{palette secondary}{bg=verdeUNA,fg=white}
+\setbeamercolor{palette tertiary}{bg=azulUNA,fg=white}
+\setbeamercolor{frametitle}{bg=azulUNA,fg=white}
+\setbeamercolor{block title}{bg=verdeUNA,fg=white}
+\setbeamercolor{block body}{bg=fondoCodigo,fg=black}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\lstset{language=C++,basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{azulUNA}\bfseries,commentstyle=\color{verdeUNA},
+  stringstyle=\color{brown},backgroundcolor=\color{fondoCodigo},
+  frame=single,rulecolor=\color{verdeUNA!25},breaklines=true,
+  showstringspaces=false,columns=fullflexible,keepspaces=true,
+  tabsize=4,numbers=none,aboveskip=4pt,belowskip=4pt}
+\newcommand{\fuente}[1]{\par\vfill{\scriptsize\color{gray} Fuente: #1}}
+\author[Apaza Condori]{APAZA CONDORI DIANA MARIBEL\\Código: 257074}
+\institute[UNA Puno]{Universidad Nacional del Altiplano -- Puno\\Escuela Profesional de Ingeniería Estadística e Informática\\Asignatura: Estructura de Datos \\ Docente: Fred Torres Cruz}
+\date{2026-II}
+\title{Tema 1: Recursividad}
+\subtitle{Gestión de registros académicos}
+\begin{document}
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+\begin{frame}{Marco teórico | Funciones y recursividad}
+\begin{block}{Función}
+Bloque de código con nombre que recibe datos, realiza una operación y puede devolver un resultado. Sus partes son tipo de retorno, nombre, parámetros y cuerpo.
+\end{block}
+\begin{itemize}
+\item Parámetro: variable de la definición; argumento: valor enviado al llamar.
+\item Paso por valor: copia; por referencia (\texttt{\&}): permite modificar el original.
+\item Recursividad: una función se invoca directa o indirectamente para resolver un problema menor del mismo tipo.
+\end{itemize}
+\begin{block}{Reglas de diseño (Weiss, citado en la lectura)}
+Caso base sin nuevas llamadas; caso recursivo que progresa hacia la base y combina el resultado del subproblema.
+\end{block}
+\fuente{Torres Cruz (2026-II), \textit{Recursividad}, pp. 1--2.}
+\end{frame}
+
+\begin{frame}{Marco teórico | Pila y tipos de recursión}
+\begin{columns}[T]
+\column{.48\textwidth}
+\textbf{Pila de llamadas (LIFO)}
+\begin{itemize}
+\item Cada llamada crea un marco con parámetros, variables locales y retorno.
+\item Ida: se apilan llamadas hasta el caso base.
+\item Vuelta: se desapilan y completan operaciones pendientes.
+\item Una profundidad excesiva puede causar desbordamiento de pila.
+\end{itemize}
+\column{.48\textwidth}
+\textbf{Tipos según la lectura}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Tipo & Característica \\ \midrule
+Directa & Se llama a sí misma \\
+Indirecta & Llamadas mutuas \\
+Lineal & Hasta una llamada \\
+Múltiple & Dos o más llamadas \\
+De cola & Llamada al final \\ \bottomrule
+\end{tabular}
+\medskip
+\par Ejemplos: factorial, Fibonacci, Hanói y par/impar.
+\end{columns}
+\fuente{Torres Cruz (2026-II), pp. 2--3 y 5--8.}
+\end{frame}
+
+\begin{frame}{Aplicación | Reporte y consulta académica}
+\begin{columns}[T]
+\column{.48\textwidth}
+\textbf{Problema}\par Calcular el promedio de notas y localizar a un estudiante por código.
+\medskip
+\textbf{Datos precargados}
+\begin{center}
+\begin{tabular}{rll}\toprule Código & Nombre & Nota \\ \midrule
+101 & Rosa Quispe & 15.5 \\
+102 & Luis Mamani & 9.0 \\
+103 & Ana Condori & 17.0 \\
+104 & Juan Flores & 12.5 \\ \bottomrule
+\end{tabular}
+\end{center}
+\column{.48\textwidth}
+\textbf{Estrategia recursiva}
+\begin{itemize}
+\item Suma de arreglo: reduce en uno, $T(n)=T(n-1)+c$, $O(n)$.
+\item Búsqueda binaria: divide y vencerás, $O(\log n)$; exige códigos ordenados.
+\item Fibonacci sin memoria repite subproblemas; la memoización evita repetirlos.
+\end{itemize}
+\end{columns}
+\fuente{Torres Cruz (2026-II), ejemplos 7, 9 y 12; pp. 4--6, 8. Datos ficticios propios.}
+\end{frame}
+
+\begin{frame}[fragile]{Código 1 | Suma recursiva de notas}
+\begin{lstlisting}
+double sumarNotas(const double notas[], int n) {
+    // Caso base: no quedan elementos por sumar.
+    if (n == 0) return 0.0;
+
+    // Caso recursivo: ultima nota + suma de las n-1 anteriores.
+    return notas[n - 1] + sumarNotas(notas, n - 1);
+}
+\end{lstlisting}
+
+\begin{columns}[T]
+\column{.49\textwidth}
+\textbf{Caso base:} $S(0)=0$.\\
+\textbf{Caso recursivo:} $S(n)=a_{n-1}+S(n-1)$.
+\column{.47\textwidth}
+\textbf{Progreso:} $n$ disminuye en uno.\\
+\textbf{Clasificación:} directa, lineal, no de cola.
+\end{columns}
+\medskip
+\texttt{main()} divide la suma entre $n$ solo si $n>0$.
+\fuente{Adaptación del ejemplo 7, Torres Cruz (2026-II), p. 4.}
+\end{frame}
+
+\begin{frame}[fragile]{Código 2 | Búsqueda binaria recursiva}
+\begin{lstlisting}
+int buscarCodigo(const int codigos[], int ini, int fin, int x) {
+    // Caso base de fracaso: intervalo vacio.
+    if (ini > fin) return -1;
+    int m = ini + (fin - ini) / 2;
+    // Caso base de exito: el codigo coincide.
+    if (codigos[m] == x) return m;
+    // Caso recursivo: buscar solo en la mitad correspondiente.
+    if (x < codigos[m])
+        return buscarCodigo(codigos, ini, m - 1, x);
+    return buscarCodigo(codigos, m + 1, fin, x);
+}
+\end{lstlisting}
+
+\begin{itemize}
+\item \texttt{ini > fin}: no existe; \texttt{codigos[m] == x}: encontrado.
+\item El intervalo se reduce a una mitad; el índice retornado permite leer nombre y nota.
+\end{itemize}
+\fuente{Adaptación del ejemplo 9, Torres Cruz (2026-II), p. 5.}
+\end{frame}
+
+\begin{frame}[fragile]{Ejecución | Ida, vuelta y pruebas}
+\begin{columns}[T]
+\column{.49\textwidth}
+\textbf{Ida: pila de suma}
+\[S(4)\to S(3)\to S(2)\to S(1)\to S(0)\]
+\textbf{Vuelta: resultados}
+\[0\to15.5\to24.5\to41.5\to54\]
+\begin{block}{Promedio grupal}
+\[54/4=13.50\]
+\end{block}
+\column{.49\textwidth}
+\textbf{Pruebas en consola}
+\begin{lstlisting}
+Suma de notas: 54.00
+Promedio grupal: 13.50
+Consulta 103: Ana Condori | Nota: 17.00
+Consulta 999: No encontrado
+Suma de arreglo vacio: 0.00
+\end{lstlisting}
+
+\small Búsqueda de 103: centro 102, derecha, centro 103; devuelve índice 2.
+\end{columns}
+\fuente{Salida del programa propio; explicación de ida y vuelta basada en la figura 2, p. 3.}
+\end{frame}
+
+\begin{frame}{Conclusiones y referencia}
+\begin{itemize}
+\item Un caso base y el progreso hacia él garantizan la terminación para las entradas válidas.
+\item La suma recursiva recorre todas las notas: tiempo $O(n)$ y pila $O(n)$.
+\item La búsqueda binaria reduce el intervalo: tiempo y pila $O(\log n)$ para grupos no vacíos.
+\item La iteración también resuelve estos problemas y evita marcos recursivos; la recursión es útil para expresar subproblemas con claridad.
+\end{itemize}
+\begin{block}{Material del aula virtual}
+Torres Cruz, F. (2026-II). \textit{Recursividad}. Estructura de Datos, FINESI, UNA Puno. Lectura de 8 páginas y ejemplos C++: \texttt{e07\_arreglo.cpp}, \texttt{e09\_binaria.cpp}.
+\end{block}
+\small Alcance: reporte de datos ficticios en memoria, sin almacenamiento permanente.
+\end{frame}
+
+\end{document}
